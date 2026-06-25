@@ -18,6 +18,7 @@ package com.shub39.grit.habits.data
 
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitStatus
+import com.shub39.grit.core.habits.ScheduleMode
 import com.shub39.grit.habits.data.database.HabitEntity
 import com.shub39.grit.habits.data.database.HabitStatusEntity
 
@@ -30,6 +31,8 @@ fun HabitEntity.toHabit(): Habit {
         days = days,
         index = index,
         reminder = reminder,
+        scheduleMode = try { ScheduleMode.valueOf(scheduleMode) } catch (_: Exception) { ScheduleMode.WEEKDAYS },
+        intervalDays = intervalDays,
     )
 }
 
@@ -46,6 +49,8 @@ fun Habit.toHabitEntity(): HabitEntity {
         index = index,
         days = days,
         reminder = reminder,
+        scheduleMode = scheduleMode.name,
+        intervalDays = intervalDays,
     )
 }
 

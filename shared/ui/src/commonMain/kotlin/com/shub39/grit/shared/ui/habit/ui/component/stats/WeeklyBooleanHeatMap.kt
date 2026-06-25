@@ -79,7 +79,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun WeeklyBooleanHeatMap(
     heatMapState: HeatMapCalendarState,
-    days: Set<DayOfWeek>,
+    isEligible: (LocalDate) -> Boolean,
     statuses: List<HabitStatus>,
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
@@ -166,7 +166,7 @@ fun WeeklyBooleanHeatMap(
                         if (day.date > today) return@HeatMapCalendar
 
                         val done = day.date in doneDates
-                        val validDay = day.date.dayOfWeek in days
+                        val validDay = isEligible(day.date)
 
                         val donePrevious = day.date.minusDays(1) in doneDates
                         val doneAfter = day.date.plusDays(1) in doneDates
@@ -270,7 +270,7 @@ private fun Preview() {
             (0..40).map {
                 HabitStatus(habitId = 1, date = LocalDate.now().minus(it, DateTimeUnit.DAY))
             },
-        days = DayOfWeek.entries.toSet(),
+        isEligible = { it.dayOfWeek in DayOfWeek.entries.toSet() },
         onDateClick = {},
     )
 }

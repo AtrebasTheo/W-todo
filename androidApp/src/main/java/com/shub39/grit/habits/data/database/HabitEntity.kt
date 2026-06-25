@@ -31,4 +31,6 @@ data class HabitEntity(
     val days: Set<DayOfWeek>,
     val time: LocalDateTime,
     @ColumnInfo(name = "reminder", defaultValue = "1") val reminder: Boolean,
+    @ColumnInfo(name = "schedule_mode", defaultValue = "WEEKDAYS") val scheduleMode: String = "WEEKDAYS",
+    @ColumnInfo(name = "interval_days", defaultValue = "1") val intervalDays: Int = 1,
 )

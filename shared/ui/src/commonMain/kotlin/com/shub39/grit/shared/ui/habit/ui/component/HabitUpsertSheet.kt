@@ -67,6 +67,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.core.habits.Habit
+import com.shub39.grit.core.habits.ScheduleMode
 import com.shub39.grit.core.now
 import com.shub39.grit.core.toFormattedString
 import com.shub39.grit.shared.ui.components.ExpressiveSwitch
@@ -235,7 +236,7 @@ fun HabitUpsertSheetContent(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Card(
                         shape =
-                            if (newHabit.days.isEmpty()) detachedItemShape()
+                            if (newHabit.scheduleMode == ScheduleMode.INTERVAL || newHabit.days.isEmpty()) detachedItemShape()
                             else leadingItemShape(),
                         modifier = Modifier.animateContentSize(),
                         colors =
@@ -253,34 +254,104 @@ fun HabitUpsertSheetContent(
                                 horizontalArrangement =
                                     Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
                             ) {
-                                DayOfWeek.entries.forEach { dayOfWeek ->
-                                    ToggleButton(
-                                        checked = newHabit.days.contains(dayOfWeek),
-                                        onCheckedChange = {
-                                            updateHabit(
-                                                newHabit.copy(
-                                                    days =
-                                                        if (it) {
-                                                            newHabit.days + dayOfWeek
-                                                        } else {
-                                                            newHabit.days - dayOfWeek
-                                                        }
+                                ToggleButton(
+                                    checked = newHabit.scheduleMode == ScheduleMode.WEEKDAYS,
+                                    onCheckedChange = {
+                                        updateHabit(newHabit.copy(scheduleMode = ScheduleMode.WEEKDAYS))
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ToggleButtonDefaults.tonalToggleButtonColors(),
+                                    content = { Text(text = stringResource(Res.string.weekly_days)) },
+                                )
+
+                                ToggleButton(
+                                    checked = newHabit.scheduleMode == ScheduleMode.INTERVAL,
+                                    onCheckedChange = {
+                                        updateHabit(newHabit.copy(scheduleMode = ScheduleMode.INTERVAL, intervalDays = 2))
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ToggleButtonDefaults.tonalToggleButtonColors(),
+                                    content = { Text(text = stringResource(Res.string.every_n_days)) },
+                                )
+                            }
+
+                            if (newHabit.scheduleMode == ScheduleMode.WEEKDAYS) {
+                                Row(
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+                                ) {
+                                    DayOfWeek.entries.forEach { dayOfWeek ->
+                                        ToggleButton(
+                                            checked = newHabit.days.contains(dayOfWeek),
+                                            onCheckedChange = {
+                                                updateHabit(
+                                                    newHabit.copy(
+                                                        days =
+                                                            if (it) {
+                                                                newHabit.days + dayOfWeek
+                                                            } else {
+                                                                newHabit.days - dayOfWeek
+                                                            }
+                                                    )
                                                 )
-                                            )
+                                            },
+                                            enabled =
+                                                !(newHabit.days.size == 1 &&
+                                                    newHabit.days.contains(dayOfWeek)),
+                                            modifier = Modifier.weight(1f),
+                                            colors = ToggleButtonDefaults.tonalToggleButtonColors(),
+                                            content = { Text(text = dayOfWeek.name.take(1)) },
+                                        )
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    FilledTonalIconButton(
+                                        onClick = {
+                                            if (newHabit.intervalDays > 1) {
+                                                updateHabit(newHabit.copy(intervalDays = newHabit.intervalDays - 1))
+                                            }
                                         },
-                                        enabled =
-                                            !(newHabit.days.size == 1 &&
-                                                newHabit.days.contains(dayOfWeek)),
-                                        modifier = Modifier.weight(1f),
-                                        colors = ToggleButtonDefaults.tonalToggleButtonColors(),
-                                        content = { Text(text = dayOfWeek.name.take(1)) },
+                                        enabled = newHabit.intervalDays > 1,
+                                    ) {
+                                        Icon(
+                                            imageVector = vectorResource(Res.drawable.close),
+                                            contentDescription = "Decrease Interval",
+                                        )
+                                    }
+
+                                    Text(
+                                        text = "${newHabit.intervalDays}",
+                                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = flexFontRounded()),
+                                    )
+
+                                    FilledTonalIconButton(
+                                        onClick = {
+                                            if (newHabit.intervalDays < 30) {
+                                                updateHabit(newHabit.copy(intervalDays = newHabit.intervalDays + 1))
+                                            }
+                                        },
+                                        enabled = newHabit.intervalDays < 30,
+                                    ) {
+                                        Icon(
+                                            imageVector = vectorResource(Res.drawable.add),
+                                            contentDescription = "Increase Interval",
+                                        )
+                                    }
+
+                                    Text(
+                                        text = stringResource(Res.string.days_unit),
+                                        style = MaterialTheme.typography.bodyLarge,
                                     )
                                 }
                             }
                         }
                     }
 
-                    if (newHabit.days.isNotEmpty()) {
+                    if (newHabit.scheduleMode == ScheduleMode.INTERVAL || newHabit.days.isNotEmpty()) {
                         ListItem(
                             colors = listItemColors(),
                             modifier =

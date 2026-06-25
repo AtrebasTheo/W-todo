@@ -63,7 +63,7 @@ fun CalendarMap(
     canSeeContent: Boolean,
     calendarState: CalendarState,
     statuses: List<HabitStatus>,
-    days: Set<DayOfWeek>,
+    isEligible: (LocalDate) -> Boolean,
     onNavigateToPaywall: () -> Unit,
     onNavigateToCalendar: () -> Unit,
     onDateClick: (LocalDate) -> Unit,
@@ -126,7 +126,7 @@ fun CalendarMap(
                     day = day,
                     doneDates = doneDates,
                     today = today,
-                    habitDays = days,
+                    isEligible = isEligible,
                     edgeWeeks = edgeWeeks,
                     onDateClick = onDateClick,
                 )
@@ -151,7 +151,7 @@ private fun Preview() {
             (0..40).map {
                 HabitStatus(habitId = 1, date = LocalDate.now().minus(it, DateTimeUnit.DAY))
             },
-        days = DayOfWeek.entries.toSet(),
+        isEligible = { it.dayOfWeek in DayOfWeek.entries.toSet() },
         onNavigateToPaywall = {},
         onDateClick = {},
         onNavigateToCalendar = {},

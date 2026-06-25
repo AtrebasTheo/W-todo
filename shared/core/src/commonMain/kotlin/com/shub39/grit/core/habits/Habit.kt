@@ -17,8 +17,16 @@
 package com.shub39.grit.core.habits
 
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.daysUntil
 import kotlinx.serialization.Serializable
+
+@Serializable
+enum class ScheduleMode {
+    WEEKDAYS,
+    INTERVAL,
+}
 
 @Serializable
 data class Habit(
@@ -29,4 +37,14 @@ data class Habit(
     val days: Set<DayOfWeek>,
     val index: Int,
     val reminder: Boolean,
+    val scheduleMode: ScheduleMode = ScheduleMode.WEEKDAYS,
+    val intervalDays: Int = 1,
 )
+
+fun Habit.isEligible(date: LocalDate): Boolean = when (scheduleMode) {
+    ScheduleMode.WEEKDAYS -> date.dayOfWeek in days
+    ScheduleMode.INTERVAL -> {
+        val diff = time.date.daysUntil(date)
+        diff >= 0 && diff % intervalDays == 0
+    }
+}

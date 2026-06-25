@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.core.habits.Habit
+import com.shub39.grit.core.habits.ScheduleMode
 import com.shub39.grit.core.now
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.components.Empty
@@ -136,6 +137,7 @@ fun HabitsList(
                     days = DayOfWeek.entries.toSet(),
                     index = state.habitsWithAnalytics.size,
                     reminder = false,
+                    scheduleMode = ScheduleMode.WEEKDAYS,
                 ),
             onDismissRequest = { onAction(HabitsAction.DismissAddHabitDialog) },
             onUpsertHabit = { onAction(HabitsAction.AddHabit(it)) },

@@ -24,6 +24,8 @@ import android.os.Build
 import android.util.Log
 import com.shub39.grit.core.data.GritIntentReceiver
 import com.shub39.grit.core.habits.Habit
+import com.shub39.grit.core.habits.ScheduleMode
+import com.shub39.grit.core.habits.isEligible
 import com.shub39.grit.core.interfaces.AlarmScheduler
 import com.shub39.grit.core.interfaces.IntentActions
 import com.shub39.grit.core.now
@@ -49,16 +51,26 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
 
     override fun schedule(habit: Habit) {
         cancel(habit)
-        if (!habit.reminder || habit.days.isEmpty()) return
+        if (!habit.reminder) return
+        if (habit.scheduleMode == ScheduleMode.WEEKDAYS && habit.days.isEmpty()) return
 
         var scheduleTime = habit.time
         val now = LocalDateTime.Companion.now()
 
-        while ((scheduleTime < now) || !habit.days.contains(scheduleTime.dayOfWeek)) {
-            scheduleTime =
-                scheduleTime.date.plus(1, DateTimeUnit.Companion.DAY).let {
-                    LocalDateTime(date = it, time = scheduleTime.time)
-                }
+        if (habit.scheduleMode == ScheduleMode.WEEKDAYS) {
+            while ((scheduleTime < now) || !habit.days.contains(scheduleTime.dayOfWeek)) {
+                scheduleTime =
+                    scheduleTime.date.plus(1, DateTimeUnit.Companion.DAY).let {
+                        LocalDateTime(date = it, time = scheduleTime.time)
+                    }
+            }
+        } else {
+            while (scheduleTime < now || !habit.isEligible(scheduleTime.date)) {
+                scheduleTime =
+                    scheduleTime.date.plus(1, DateTimeUnit.Companion.DAY).let {
+                        LocalDateTime(date = it, time = scheduleTime.time)
+                    }
+            }
         }
 
         val notificationIntent =

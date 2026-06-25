@@ -53,6 +53,7 @@ import com.kizitonwose.calendar.core.now
 import com.shub39.grit.core.habits.CalendarType
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitWithAnalytics
+import com.shub39.grit.core.habits.isEligible
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.daysStartingFrom
@@ -211,7 +212,7 @@ private fun YearlyCalendar(
                     day = day,
                     doneDates = doneDates,
                     today = today,
-                    habitDays = currentHabit.habit.days,
+                    isEligible = currentHabit.habit::isEligible,
                     edgeWeeks = edgeWeeks,
                     onDateClick = { onDateClick(currentHabit.habit, it) },
                 )
@@ -249,7 +250,7 @@ private fun MonthlyCalendar(
                 day = day,
                 doneDates = doneDates,
                 today = today,
-                habitDays = currentHabit.habit.days,
+                isEligible = currentHabit.habit::isEligible,
                 edgeWeeks = edgeWeeks,
                 onDateClick = { onDateClick(currentHabit.habit, it) },
             )

@@ -37,6 +37,8 @@ fun Habit.toHabitSchema(): HabitSchema {
         time = time.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
         days = Converters.dayOfWeekToString(days),
         reminder = reminder,
+        scheduleMode = scheduleMode.name,
+        intervalDays = intervalDays,
     )
 }
 
@@ -50,6 +52,8 @@ fun HabitSchema.toHabit(): Habit {
         time = Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault()),
         days = Converters.dayOfWeekFromString(days),
         reminder = reminder,
+        scheduleMode = try { com.shub39.grit.core.habits.ScheduleMode.valueOf(scheduleMode) } catch (_: Exception) { com.shub39.grit.core.habits.ScheduleMode.WEEKDAYS },
+        intervalDays = intervalDays,
     )
 }
 

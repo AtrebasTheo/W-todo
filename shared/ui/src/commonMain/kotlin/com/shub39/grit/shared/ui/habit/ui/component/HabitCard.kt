@@ -57,6 +57,7 @@ import com.kizitonwose.calendar.compose.weekcalendar.rememberWeekCalendarState
 import com.kizitonwose.calendar.core.minusDays
 import com.kizitonwose.calendar.core.plusDays
 import com.shub39.grit.core.habits.HabitWithAnalytics
+import com.shub39.grit.core.habits.isEligible
 import com.shub39.grit.core.now
 import com.shub39.grit.core.toFormattedString
 import com.shub39.grit.shared.ui.habit.HabitsAction
@@ -84,7 +85,7 @@ fun HabitCard(
     modifier: Modifier = Modifier,
 ) {
     val today = LocalDate.now()
-    val canCompleteToday = today.dayOfWeek in habitWithAnalytics.habit.days
+    val canCompleteToday = habitWithAnalytics.habit.isEligible(today)
 
     // animated colors
     val cardContent by
@@ -240,7 +241,7 @@ fun HabitCard(
                     val done = habitWithAnalytics.statuses.any { it.date == weekDay.date }
                     val validDay =
                         weekDay.date <= today &&
-                            weekDay.date.dayOfWeek in habitWithAnalytics.habit.days
+                            habitWithAnalytics.habit.isEligible(weekDay.date)
 
                     Box(
                         modifier =

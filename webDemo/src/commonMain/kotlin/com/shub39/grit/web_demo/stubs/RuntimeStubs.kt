@@ -22,6 +22,7 @@ import com.shub39.grit.core.habits.HabitRepo
 import com.shub39.grit.core.habits.HabitStatus
 import com.shub39.grit.core.habits.HabitWithAnalytics
 import com.shub39.grit.core.habits.OverallAnalytics
+import com.shub39.grit.core.habits.isEligible
 import com.shub39.grit.core.interfaces.SettingsDatastore
 import com.shub39.grit.core.interfaces.ThemeDatastore
 import com.shub39.grit.core.now
@@ -334,12 +335,12 @@ class HabitRepoStub(private val datastore: SettingsDatastore) : HabitRepo {
                 val dates = habitStatuses.map { it.date }
                 HabitWithAnalytics(
                     habit = habit,
-                    consistency = calculateConsistency(dates, habit.days),
+                    consistency = calculateConsistency(dates, habit::isEligible),
                     statuses = habitStatuses,
                     weeklyComparisonData = prepareLineChartData(firstDay, habitStatuses),
                     weekDayFrequencyData = prepareWeekDayFrequencyData(dates),
-                    currentStreak = countCurrentStreak(dates, habit.days),
-                    bestStreak = countBestStreak(dates, habit.days),
+                    currentStreak = countCurrentStreak(dates, habit::isEligible),
+                    bestStreak = countBestStreak(dates, habit::isEligible),
                     startedDaysAgo = habit.time.date.daysUntil(LocalDate.now()).toLong(),
                 )
             }
@@ -355,7 +356,7 @@ class HabitRepoStub(private val datastore: SettingsDatastore) : HabitRepo {
             val habitConsistencies =
                 habits.map { habit ->
                     val dates = statuses.filter { it.habitId == habit.id }.map { it.date }
-                    habit.title to calculateConsistency(dates, habit.days)
+                    habit.title to calculateConsistency(dates, habit::isEligible)
                 }
 
             val consistencies = habitConsistencies.map { it.second }
@@ -404,11 +405,11 @@ class HabitRepoStub(private val datastore: SettingsDatastore) : HabitRepo {
     }
 }
 
-private fun countCurrentStreak(dates: List<LocalDate>, eligibleWeekdays: Set<DayOfWeek>): Int {
+private fun countCurrentStreak(dates: List<LocalDate>, isEligible: (LocalDate) -> Boolean): Int {
     if (dates.isEmpty()) return 0
 
     val today = LocalDate.now()
-    val filteredDates = dates.filter { eligibleWeekdays.contains(it.dayOfWeek) }.sorted()
+    val filteredDates = dates.filter { isEligible(it) }.sorted()
 
     if (filteredDates.isEmpty()) return 0
 
@@ -419,7 +420,7 @@ private fun countCurrentStreak(dates: List<LocalDate>, eligibleWeekdays: Set<Day
         var hasEligibleDayMissed = false
         for (i in 1..daysBetween) {
             val checkDate = lastDate.plus(DatePeriod(days = i))
-            if (eligibleWeekdays.contains(checkDate.dayOfWeek) && checkDate < today) {
+            if (isEligible(checkDate) && checkDate < today) {
                 hasEligibleDayMissed = true
                 break
             }
@@ -432,7 +433,7 @@ private fun countCurrentStreak(dates: List<LocalDate>, eligibleWeekdays: Set<Day
         val currentDate = filteredDates[i]
         val nextDate = filteredDates[i + 1]
 
-        if (areConsecutiveEligibleDays(currentDate, nextDate, eligibleWeekdays)) {
+        if (areConsecutiveEligibleDays(currentDate, nextDate, isEligible)) {
             streak++
         } else {
             break
@@ -441,10 +442,10 @@ private fun countCurrentStreak(dates: List<LocalDate>, eligibleWeekdays: Set<Day
     return streak
 }
 
-private fun countBestStreak(dates: List<LocalDate>, eligibleWeekdays: Set<DayOfWeek>): Int {
+private fun countBestStreak(dates: List<LocalDate>, isEligible: (LocalDate) -> Boolean): Int {
     if (dates.isEmpty()) return 0
 
-    val filteredDates = dates.filter { eligibleWeekdays.contains(it.dayOfWeek) }.sorted()
+    val filteredDates = dates.filter { isEligible(it) }.sorted()
     if (filteredDates.isEmpty()) return 0
 
     var maxConsecutive = 1
@@ -454,7 +455,7 @@ private fun countBestStreak(dates: List<LocalDate>, eligibleWeekdays: Set<DayOfW
         val previousDate = filteredDates[i - 1]
         val currentDate = filteredDates[i]
 
-        if (areConsecutiveEligibleDays(previousDate, currentDate, eligibleWeekdays)) {
+        if (areConsecutiveEligibleDays(previousDate, currentDate, isEligible)) {
             currentConsecutive++
         } else {
             maxConsecutive = maxOf(maxConsecutive, currentConsecutive)
@@ -508,11 +509,11 @@ private fun prepareHeatMapData(habitData: List<HabitStatus>): Map<LocalDate, Int
 private fun areConsecutiveEligibleDays(
     date1: LocalDate,
     date2: LocalDate,
-    eligibleWeekdays: Set<DayOfWeek>,
+    isEligible: (LocalDate) -> Boolean,
 ): Boolean {
     var checkDate = date1.plus(1, DateTimeUnit.DAY)
     while (checkDate < date2) {
-        if (eligibleWeekdays.contains(checkDate.dayOfWeek)) {
+        if (isEligible(checkDate)) {
             return false
         }
         checkDate = checkDate.plus(1, DateTimeUnit.DAY)
@@ -520,15 +521,15 @@ private fun areConsecutiveEligibleDays(
     return checkDate == date2
 }
 
-private fun calculateConsistency(dates: List<LocalDate>, eligibleWeekdays: Set<DayOfWeek>): Float {
-    val eligibleDates = dates.filter { it.dayOfWeek in eligibleWeekdays }
+private fun calculateConsistency(dates: List<LocalDate>, isEligible: (LocalDate) -> Boolean): Float {
+    val eligibleDates = dates.filter { isEligible(it) }
     val firstCompletionDate = eligibleDates.minOrNull() ?: return 0f
     val today = LocalDate.now()
 
     var totalEligibleDays = 0
     var current = firstCompletionDate
     while (current <= today) {
-        if (current.dayOfWeek in eligibleWeekdays) {
+        if (isEligible(current)) {
             totalEligibleDays++
         }
         current = current.plus(1, DateTimeUnit.DAY)

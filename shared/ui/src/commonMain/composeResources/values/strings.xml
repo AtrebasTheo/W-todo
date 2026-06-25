@@ -88,4 +88,7 @@
     <string name="calendar">Calendar</string>
     <string name="monthly">Monthly</string>
     <string name="yearly" >Yearly</string>
+    <string name="weekly_days">Weekly Days</string>
+    <string name="every_n_days">Every N Days</string>
+    <string name="days_unit">days</string>
 </resources>

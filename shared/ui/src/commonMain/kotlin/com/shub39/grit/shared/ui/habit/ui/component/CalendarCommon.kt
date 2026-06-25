@@ -42,9 +42,9 @@ import com.kizitonwose.calendar.core.minusDays
 import com.kizitonwose.calendar.core.plusDays
 import com.shub39.grit.core.habits.StreakPosition
 import com.shub39.grit.shared.ui.calendarMapStreakShape
-import com.shub39.grit.shared.ui.theme.flexFontRounded
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import com.shub39.grit.shared.ui.theme.flexFontRounded
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.format
 import kotlinx.datetime.format.MonthNames
@@ -82,7 +82,7 @@ fun YearlyCalendarDayContent(
     day: CalendarDay,
     doneDates: Set<LocalDate>,
     today: LocalDate,
-    habitDays: Set<DayOfWeek>,
+    isEligible: (LocalDate) -> Boolean,
     edgeWeeks: List<DayOfWeek>,
     modifier: Modifier = Modifier,
     style: TextStyle =
@@ -92,7 +92,7 @@ fun YearlyCalendarDayContent(
     if (day.position != DayPosition.MonthDate) return
 
     val done = day.date in doneDates
-    val validDate = day.date <= today && day.date.dayOfWeek in habitDays
+    val validDate = day.date <= today && isEligible(day.date)
 
     val donePrevious = day.date.minusDays(1) in doneDates
     val doneAfter = day.date.plusDays(1) in doneDates
@@ -173,7 +173,7 @@ fun MonthlyCalendarDayContent(
     day: CalendarDay,
     doneDates: Set<LocalDate>,
     today: LocalDate,
-    habitDays: Set<DayOfWeek>,
+    isEligible: (LocalDate) -> Boolean,
     edgeWeeks: List<DayOfWeek>,
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
@@ -183,7 +183,7 @@ fun MonthlyCalendarDayContent(
     if (day.position != DayPosition.MonthDate) return
 
     val done = day.date in doneDates
-    val validDate = day.date <= today && day.date.dayOfWeek in habitDays
+    val validDate = day.date <= today && isEligible(day.date)
 
     val donePrevious = day.date.minusDays(1) in doneDates
     val doneAfter = day.date.plusDays(1) in doneDates

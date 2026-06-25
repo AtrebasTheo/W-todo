@@ -32,25 +32,23 @@ import kotlinx.datetime.plus
 
 fun countCurrentStreak(
     dates: List<LocalDate>,
-    eligibleWeekdays: Set<DayOfWeek> = DayOfWeek.entries.toSet(),
+    isEligible: (LocalDate) -> Boolean,
 ): Int {
     if (dates.isEmpty()) return 0
 
     val today = LocalDate.now()
-    val filteredDates = dates.filter { eligibleWeekdays.contains(it.dayOfWeek) }.sorted()
+    val filteredDates = dates.filter { isEligible(it) }.sorted()
 
     if (filteredDates.isEmpty()) return 0
 
     val lastDate = filteredDates.last()
 
-    // Check if we need to account for eligible days between lastDate and today
     val daysBetween = lastDate.daysUntil(today)
     if (daysBetween > 0) {
-        // Check if there are any eligible days we missed between lastDate and today
         var hasEligibleDayMissed = false
         for (i in 1..daysBetween) {
             val checkDate = lastDate.plus(DatePeriod(days = i))
-            if (eligibleWeekdays.contains(checkDate.dayOfWeek) && checkDate < today) {
+            if (isEligible(checkDate) && checkDate < today) {
                 hasEligibleDayMissed = true
                 break
             }
@@ -63,8 +61,7 @@ fun countCurrentStreak(
         val currentDate = filteredDates[i]
         val nextDate = filteredDates[i + 1]
 
-        // Check if these are consecutive eligible days
-        if (areConsecutiveEligibleDays(currentDate, nextDate, eligibleWeekdays)) {
+        if (areConsecutiveEligibleDays(currentDate, nextDate, isEligible)) {
             streak++
         } else {
             break
@@ -75,11 +72,11 @@ fun countCurrentStreak(
 
 fun countBestStreak(
     dates: List<LocalDate>,
-    eligibleWeekdays: Set<DayOfWeek> = DayOfWeek.entries.toSet(),
+    isEligible: (LocalDate) -> Boolean,
 ): Int {
     if (dates.isEmpty()) return 0
 
-    val filteredDates = dates.filter { eligibleWeekdays.contains(it.dayOfWeek) }.sorted()
+    val filteredDates = dates.filter { isEligible(it) }.sorted()
     if (filteredDates.isEmpty()) return 0
 
     var maxConsecutive = 1
@@ -89,7 +86,7 @@ fun countBestStreak(
         val previousDate = filteredDates[i - 1]
         val currentDate = filteredDates[i]
 
-        if (areConsecutiveEligibleDays(previousDate, currentDate, eligibleWeekdays)) {
+        if (areConsecutiveEligibleDays(previousDate, currentDate, isEligible)) {
             currentConsecutive++
         } else {
             maxConsecutive = maxOf(maxConsecutive, currentConsecutive)
@@ -156,12 +153,11 @@ fun prepareHeatMapData(habitData: List<HabitStatus>): Map<LocalDate, Int> {
 private fun areConsecutiveEligibleDays(
     date1: LocalDate,
     date2: LocalDate,
-    eligibleWeekdays: Set<DayOfWeek>,
+    isEligible: (LocalDate) -> Boolean,
 ): Boolean {
     var checkDate = date1.plus(1, DateTimeUnit.DAY)
     while (checkDate < date2) {
-        if (eligibleWeekdays.contains(checkDate.dayOfWeek)) {
-            // Found an eligible day between date1 and date2, so they're not consecutive
+        if (isEligible(checkDate)) {
             return false
         }
         checkDate = checkDate.plus(1, DateTimeUnit.DAY)
@@ -169,15 +165,15 @@ private fun areConsecutiveEligibleDays(
     return checkDate == date2
 }
 
-fun calculateConsistency(dates: List<LocalDate>, eligibleWeekdays: Set<DayOfWeek>): Float {
-    val eligibleDates = dates.filter { it.dayOfWeek in eligibleWeekdays }
+fun calculateConsistency(dates: List<LocalDate>, isEligible: (LocalDate) -> Boolean): Float {
+    val eligibleDates = dates.filter { isEligible(it) }
     val firstCompletionDate = eligibleDates.minOrNull() ?: return 0f
     val today = LocalDate.now()
 
     var totalEligibleDays = 0
     var current = firstCompletionDate
     while (current <= today) {
-        if (current.dayOfWeek in eligibleWeekdays) {
+        if (isEligible(current)) {
             totalEligibleDays++
         }
         current = current.plus(1, DateTimeUnit.DAY)

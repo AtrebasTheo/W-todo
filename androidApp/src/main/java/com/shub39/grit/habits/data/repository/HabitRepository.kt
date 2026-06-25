@@ -23,6 +23,7 @@ import com.shub39.grit.core.habits.HabitRepo
 import com.shub39.grit.core.habits.HabitStatus
 import com.shub39.grit.core.habits.HabitWithAnalytics
 import com.shub39.grit.core.habits.OverallAnalytics
+import com.shub39.grit.core.habits.isEligible
 import com.shub39.grit.core.interfaces.SettingsDatastore
 import com.shub39.grit.core.now
 import com.shub39.grit.habits.data.database.HabitStatusDao
@@ -108,8 +109,8 @@ class HabitRepository(
                         habit = habit,
                         statuses = habitStatusesForHabit,
                         currentStreak =
-                            countCurrentStreak(dates = dates, eligibleWeekdays = habit.days),
-                        bestStreak = countBestStreak(dates = dates, eligibleWeekdays = habit.days),
+                            countCurrentStreak(dates = dates, isEligible = habit::isEligible),
+                        bestStreak = countBestStreak(dates = dates, isEligible = habit::isEligible),
                         weeklyComparisonData =
                             prepareLineChartData(
                                 firstDay = firstDayOfWeek.value,
@@ -117,7 +118,7 @@ class HabitRepository(
                             ),
                         weekDayFrequencyData = prepareWeekDayFrequencyData(dates = dates),
                         startedDaysAgo = habit.time.date.daysUntil(LocalDate.now()).toLong(),
-                        consistency = calculateConsistency(dates, habit.days),
+                        consistency = calculateConsistency(dates, habit::isEligible),
                     )
                 }
             }
@@ -139,7 +140,7 @@ class HabitRepository(
                     habitsFlow.map { habit ->
                         val dates =
                             habitStatusesFlow.filter { it.habitId == habit.id }.map { it.date }
-                        habit.title to calculateConsistency(dates, habit.days)
+                        habit.title to calculateConsistency(dates, habit::isEligible)
                     }
 
                 val consistencies = habitConsistencies.map { it.second }

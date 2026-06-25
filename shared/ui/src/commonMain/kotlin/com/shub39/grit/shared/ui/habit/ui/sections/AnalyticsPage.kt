@@ -66,6 +66,7 @@ import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.now
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.components.GritDialog
+import com.shub39.grit.core.habits.isEligible
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.ui.component.HabitUpsertSheet
@@ -204,7 +205,7 @@ fun AnalyticsPage(
                 WeeklyBooleanHeatMap(
                     heatMapState = heatMapState,
                     statuses = currentHabit.statuses,
-                    days = currentHabit.habit.days,
+                    isEligible = currentHabit.habit::isEligible,
                     onDateClick = { onAction(HabitsAction.InsertStatus(currentHabit.habit, it)) },
                 )
             }
@@ -215,7 +216,7 @@ fun AnalyticsPage(
                     calendarState = calendarState,
                     onNavigateToPaywall = onNavigateToPaywall,
                     statuses = currentHabit.statuses,
-                    days = currentHabit.habit.days,
+                    isEligible = currentHabit.habit::isEligible,
                     onNavigateToCalendar = onNavigateToCalendar,
                     onDateClick = {
                         onAction(HabitsAction.InsertStatus(habit = currentHabit.habit, date = it))
