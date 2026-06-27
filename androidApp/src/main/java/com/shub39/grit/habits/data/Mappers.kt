@@ -31,7 +31,12 @@ fun HabitEntity.toHabit(): Habit {
         days = days,
         index = index,
         reminder = reminder,
-        scheduleMode = try { ScheduleMode.valueOf(scheduleMode) } catch (_: Exception) { ScheduleMode.WEEKDAYS },
+        scheduleMode =
+            try {
+                ScheduleMode.valueOf(scheduleMode)
+            } catch (_: Exception) {
+                ScheduleMode.WEEKDAYS
+            },
         intervalDays = intervalDays,
     )
 }

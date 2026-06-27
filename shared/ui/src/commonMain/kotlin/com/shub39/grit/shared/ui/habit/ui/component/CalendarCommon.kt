@@ -42,9 +42,9 @@ import com.kizitonwose.calendar.core.minusDays
 import com.kizitonwose.calendar.core.plusDays
 import com.shub39.grit.core.habits.StreakPosition
 import com.shub39.grit.shared.ui.calendarMapStreakShape
+import com.shub39.grit.shared.ui.theme.flexFontRounded
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import com.shub39.grit.shared.ui.theme.flexFontRounded
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.format
 import kotlinx.datetime.format.MonthNames

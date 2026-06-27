@@ -30,10 +30,7 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-fun countCurrentStreak(
-    dates: List<LocalDate>,
-    isEligible: (LocalDate) -> Boolean,
-): Int {
+fun countCurrentStreak(dates: List<LocalDate>, isEligible: (LocalDate) -> Boolean): Int {
     if (dates.isEmpty()) return 0
 
     val today = LocalDate.now()
@@ -70,10 +67,7 @@ fun countCurrentStreak(
     return streak
 }
 
-fun countBestStreak(
-    dates: List<LocalDate>,
-    isEligible: (LocalDate) -> Boolean,
-): Int {
+fun countBestStreak(dates: List<LocalDate>, isEligible: (LocalDate) -> Boolean): Int {
     if (dates.isEmpty()) return 0
 
     val filteredDates = dates.filter { isEligible(it) }.sorted()

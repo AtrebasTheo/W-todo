@@ -66,6 +66,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.vectorResource
 
 /** Habit Card for list */
@@ -118,7 +119,7 @@ fun HabitCard(
     val weekState =
         rememberWeekCalendarState(
             startDate = habitWithAnalytics.habit.time.date.minus(1, DateTimeUnit.YEAR),
-            endDate = today,
+            endDate = today.plus(60, DateTimeUnit.DAY),
             firstVisibleWeekDate = today,
             firstDayOfWeek = startingDay,
         )
@@ -240,8 +241,7 @@ fun HabitCard(
                 dayContent = { weekDay ->
                     val done = habitWithAnalytics.statuses.any { it.date == weekDay.date }
                     val validDay =
-                        weekDay.date <= today &&
-                            habitWithAnalytics.habit.isEligible(weekDay.date)
+                        weekDay.date <= today && habitWithAnalytics.habit.isEligible(weekDay.date)
 
                     Box(
                         modifier =

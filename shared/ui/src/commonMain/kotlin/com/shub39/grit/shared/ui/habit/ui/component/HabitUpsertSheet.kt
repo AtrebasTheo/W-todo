@@ -236,7 +236,11 @@ fun HabitUpsertSheetContent(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Card(
                         shape =
-                            if (newHabit.scheduleMode == ScheduleMode.INTERVAL || newHabit.days.isEmpty()) detachedItemShape()
+                            if (
+                                newHabit.scheduleMode == ScheduleMode.INTERVAL ||
+                                    newHabit.days.isEmpty()
+                            )
+                                detachedItemShape()
                             else leadingItemShape(),
                         modifier = Modifier.animateContentSize(),
                         colors =
@@ -257,28 +261,41 @@ fun HabitUpsertSheetContent(
                                 ToggleButton(
                                     checked = newHabit.scheduleMode == ScheduleMode.WEEKDAYS,
                                     onCheckedChange = {
-                                        updateHabit(newHabit.copy(scheduleMode = ScheduleMode.WEEKDAYS))
+                                        updateHabit(
+                                            newHabit.copy(scheduleMode = ScheduleMode.WEEKDAYS)
+                                        )
                                     },
                                     modifier = Modifier.weight(1f),
                                     colors = ToggleButtonDefaults.tonalToggleButtonColors(),
-                                    content = { Text(text = stringResource(Res.string.weekly_days)) },
+                                    content = {
+                                        Text(text = stringResource(Res.string.weekly_days))
+                                    },
                                 )
 
                                 ToggleButton(
                                     checked = newHabit.scheduleMode == ScheduleMode.INTERVAL,
                                     onCheckedChange = {
-                                        updateHabit(newHabit.copy(scheduleMode = ScheduleMode.INTERVAL, intervalDays = 2))
+                                        updateHabit(
+                                            newHabit.copy(
+                                                scheduleMode = ScheduleMode.INTERVAL,
+                                                intervalDays = 2,
+                                            )
+                                        )
                                     },
                                     modifier = Modifier.weight(1f),
                                     colors = ToggleButtonDefaults.tonalToggleButtonColors(),
-                                    content = { Text(text = stringResource(Res.string.every_n_days)) },
+                                    content = {
+                                        Text(text = stringResource(Res.string.every_n_days))
+                                    },
                                 )
                             }
 
                             if (newHabit.scheduleMode == ScheduleMode.WEEKDAYS) {
                                 Row(
                                     horizontalArrangement =
-                                        Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+                                        Arrangement.spacedBy(
+                                            ButtonGroupDefaults.ConnectedSpaceBetween
+                                        )
                                 ) {
                                     DayOfWeek.entries.forEach { dayOfWeek ->
                                         ToggleButton(
@@ -312,7 +329,11 @@ fun HabitUpsertSheetContent(
                                     FilledTonalIconButton(
                                         onClick = {
                                             if (newHabit.intervalDays > 1) {
-                                                updateHabit(newHabit.copy(intervalDays = newHabit.intervalDays - 1))
+                                                updateHabit(
+                                                    newHabit.copy(
+                                                        intervalDays = newHabit.intervalDays - 1
+                                                    )
+                                                )
                                             }
                                         },
                                         enabled = newHabit.intervalDays > 1,
@@ -325,13 +346,20 @@ fun HabitUpsertSheetContent(
 
                                     Text(
                                         text = "${newHabit.intervalDays}",
-                                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = flexFontRounded()),
+                                        style =
+                                            MaterialTheme.typography.titleLarge.copy(
+                                                fontFamily = flexFontRounded()
+                                            ),
                                     )
 
                                     FilledTonalIconButton(
                                         onClick = {
                                             if (newHabit.intervalDays < 30) {
-                                                updateHabit(newHabit.copy(intervalDays = newHabit.intervalDays + 1))
+                                                updateHabit(
+                                                    newHabit.copy(
+                                                        intervalDays = newHabit.intervalDays + 1
+                                                    )
+                                                )
                                             }
                                         },
                                         enabled = newHabit.intervalDays < 30,
@@ -351,7 +379,9 @@ fun HabitUpsertSheetContent(
                         }
                     }
 
-                    if (newHabit.scheduleMode == ScheduleMode.INTERVAL || newHabit.days.isNotEmpty()) {
+                    if (
+                        newHabit.scheduleMode == ScheduleMode.INTERVAL || newHabit.days.isNotEmpty()
+                    ) {
                         ListItem(
                             colors = listItemColors(),
                             modifier =

@@ -52,7 +52,12 @@ fun HabitSchema.toHabit(): Habit {
         time = Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault()),
         days = Converters.dayOfWeekFromString(days),
         reminder = reminder,
-        scheduleMode = try { com.shub39.grit.core.habits.ScheduleMode.valueOf(scheduleMode) } catch (_: Exception) { com.shub39.grit.core.habits.ScheduleMode.WEEKDAYS },
+        scheduleMode =
+            try {
+                com.shub39.grit.core.habits.ScheduleMode.valueOf(scheduleMode)
+            } catch (_: Exception) {
+                com.shub39.grit.core.habits.ScheduleMode.WEEKDAYS
+            },
         intervalDays = intervalDays,
     )
 }
