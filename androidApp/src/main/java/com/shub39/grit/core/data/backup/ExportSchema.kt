@@ -41,6 +41,7 @@ data class HabitSchema(
     val reminder: Boolean,
     val scheduleMode: String = "WEEKDAYS",
     val intervalDays: Int = 1,
+    val startDate: Long? = null,
 )
 
 @Serializable data class HabitStatusSchema(val id: Long = 0, val habitId: Long, val date: Long)

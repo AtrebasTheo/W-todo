@@ -17,7 +17,9 @@
 package com.shub39.grit.tasks.data.repository
 
 import com.shub39.grit.core.data.notification.GritNotificationManager
+import com.shub39.grit.core.now
 import com.shub39.grit.core.tasks.Category
+import kotlinx.datetime.LocalDate
 import com.shub39.grit.core.tasks.Task
 import com.shub39.grit.core.tasks.TaskRepo
 import com.shub39.grit.tasks.data.database.CategoryDao
@@ -108,5 +110,20 @@ class TasksRepository(
 
     override suspend fun deleteAllCategories() {
         categoryDao.deleteAllCategories()
+    }
+
+    override suspend fun processScheduledMoves() {
+        val today = LocalDate.now()
+        tasksDao.getTasks()
+            .filter { it.scheduledDate != null && it.scheduledCategoryId != null && it.scheduledDate!! <= today }
+            .forEach {
+                tasksDao.upsertTask(
+                    it.copy(
+                        categoryId = it.scheduledCategoryId!!,
+                        scheduledCategoryId = null,
+                        scheduledDate = null,
+                    )
+                )
+            }
     }
 }

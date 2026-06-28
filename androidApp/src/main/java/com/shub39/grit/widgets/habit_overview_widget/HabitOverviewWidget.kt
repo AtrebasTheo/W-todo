@@ -63,6 +63,7 @@ import com.shub39.grit.app.MainActivity
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitRepo
 import com.shub39.grit.core.habits.HabitStatus
+import com.shub39.grit.core.habits.isEligible
 import com.shub39.grit.core.now
 import com.shub39.grit.widgets.WidgetSize
 import kotlin.time.ExperimentalTime
@@ -88,24 +89,24 @@ class HabitOverviewWidget : GlanceAppWidget(), KoinComponent {
                 GlanceTheme {
                     Content(
                         habitsWithStatus =
-                            habits.filter {
-                                it.first.days.any { day -> day == LocalDate.now().dayOfWeek }
-                            },
+                            habits.filter { it.first.isEligible(LocalDate.now()) },
                         onUpdateHabit = { habitWithStatus ->
-                            scope.launch {
-                                if (habitWithStatus.second) {
-                                    repo.deleteHabitStatus(
-                                        habitId = habitWithStatus.first.id,
-                                        date = LocalDate.now(),
-                                    )
-                                } else {
-                                    repo.insertHabitStatus(
-                                        habitStatus =
-                                            HabitStatus(
-                                                habitId = habitWithStatus.first.id,
-                                                date = LocalDate.now(),
-                                            )
-                                    )
+                            if (habitWithStatus.first.isEligible(LocalDate.now())) {
+                                scope.launch {
+                                    if (habitWithStatus.second) {
+                                        repo.deleteHabitStatus(
+                                            habitId = habitWithStatus.first.id,
+                                            date = LocalDate.now(),
+                                        )
+                                    } else {
+                                        repo.insertHabitStatus(
+                                            habitStatus =
+                                                HabitStatus(
+                                                    habitId = habitWithStatus.first.id,
+                                                    date = LocalDate.now(),
+                                                )
+                                        )
+                                    }
                                 }
                             }
                         },

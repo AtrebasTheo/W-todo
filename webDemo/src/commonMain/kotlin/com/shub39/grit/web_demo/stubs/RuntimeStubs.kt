@@ -250,6 +250,27 @@ class TaskRepoStub : TaskRepo {
         _categories.update { emptyList() }
         _tasks.update { emptyList() }
     }
+
+    override suspend fun processScheduledMoves() {
+        val today = LocalDate.now()
+        _tasks.update { list ->
+            list.map { task ->
+                if (
+                    task.scheduledDate != null &&
+                    task.scheduledCategoryId != null &&
+                    !task.scheduledDate.isAfter(today)
+                ) {
+                    task.copy(
+                        categoryId = task.scheduledCategoryId,
+                        scheduledCategoryId = null,
+                        scheduledDate = null,
+                    )
+                } else {
+                    task
+                }
+            }
+        }
+    }
 }
 
 @Single(binds = [HabitRepo::class])

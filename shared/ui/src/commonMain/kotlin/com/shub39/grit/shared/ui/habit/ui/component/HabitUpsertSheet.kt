@@ -45,8 +45,13 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -84,8 +89,12 @@ import com.shub39.grit.shared.ui.theme.flexFontRounded
 import grit.shared.ui.generated.resources.*
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -115,6 +124,7 @@ fun HabitUpsertSheetContent(
     val focusRequester = remember { FocusRequester() }
 
     var timePickerDialog by remember { mutableStateOf(false) }
+    var startDateDialog by remember { mutableStateOf(false) }
 
     val titleTextFieldState =
         rememberTextFieldState(
@@ -229,6 +239,53 @@ fun HabitUpsertSheetContent(
                     },
                     isError = newHabit.description.length > 50,
                 )
+            }
+
+            item {
+                Card(
+                    shape = detachedItemShape(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    ),
+                ) {
+                    ListItem(
+                        colors = listItemColors(),
+                        headlineContent = {
+                            Text(text = stringResource(Res.string.start_date))
+                        },
+                        supportingContent = {
+                            Text(
+                                text = (newHabit.startDate ?: newHabit.time.date).toFormattedString(),
+                            )
+                        },
+                        leadingContent = {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.calendar_month),
+                                contentDescription = "Start Date",
+                            )
+                        },
+                        trailingContent = {
+                            Row {
+                                if (newHabit.startDate != null) {
+                                    IconButton(onClick = {
+                                        updateHabit(newHabit.copy(startDate = null))
+                                    }) {
+                                        Icon(
+                                            imageVector = vectorResource(Res.drawable.close),
+                                            contentDescription = "Clear Start Date",
+                                        )
+                                    }
+                                }
+                                FilledTonalIconButton(onClick = { startDateDialog = true }) {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.edit),
+                                        contentDescription = "Pick Start Date",
+                                    )
+                                }
+                            }
+                        },
+                    )
+                }
             }
 
             item {
@@ -509,6 +566,39 @@ fun HabitUpsertSheetContent(
                     timePickerDialog = false
                 },
             )
+        }
+
+        if (startDateDialog) {
+            val datePickerState = rememberDatePickerState(
+                initialSelectedDateMillis =
+                    ((newHabit.startDate ?: newHabit.time.date).toEpochDays() * 86_400_000L)
+            )
+
+            DatePickerDialog(
+                onDismissRequest = { startDateDialog = false },
+                confirmButton = {
+                    TextButton(onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            updateHabit(
+                                newHabit.copy(
+                                    startDate = Instant.fromEpochMilliseconds(millis)
+                                        .toLocalDateTime(TimeZone.UTC).date
+                                )
+                            )
+                        }
+                        startDateDialog = false
+                    }) {
+                        Text(stringResource(Res.string.done))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { startDateDialog = false }) {
+                        Text(stringResource(Res.string.cancel))
+                    }
+                },
+            ) {
+                DatePicker(state = datePickerState)
+            }
         }
     }
 }

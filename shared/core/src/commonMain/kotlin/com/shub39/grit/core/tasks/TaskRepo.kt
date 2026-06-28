@@ -43,4 +43,8 @@ interface TaskRepo {
     suspend fun deleteCategory(category: Category)
 
     suspend fun deleteAllCategories()
+
+    /** Process all tasks with a [Task.scheduledDate] on or before today, moving them to their
+     * [Task.scheduledCategoryId] and clearing the schedule fields. */
+    suspend fun processScheduledMoves()
 }

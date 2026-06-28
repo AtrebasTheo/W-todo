@@ -16,6 +16,7 @@
  */
 package com.shub39.grit.core.tasks
 
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
@@ -27,6 +28,8 @@ import kotlinx.serialization.Serializable
  * @param status : task completion status
  * @param index : used for sorting in UI
  * @param reminder : [LocalDateTime] if reminder is set
+ * @param scheduledCategoryId : if set, the task will move to this category on [scheduledDate]
+ * @param scheduledDate : the date on which the task moves to [scheduledCategoryId]
  */
 @Serializable
 data class Task(
@@ -36,4 +39,6 @@ data class Task(
     val index: Int = 0,
     val status: Boolean = false,
     val reminder: LocalDateTime? = null,
+    val scheduledCategoryId: Long? = null,
+    val scheduledDate: LocalDate? = null,
 )

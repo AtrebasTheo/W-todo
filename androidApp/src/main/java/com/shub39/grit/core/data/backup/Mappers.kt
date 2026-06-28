@@ -39,6 +39,7 @@ fun Habit.toHabitSchema(): HabitSchema {
         reminder = reminder,
         scheduleMode = scheduleMode.name,
         intervalDays = intervalDays,
+        startDate = startDate?.let { Converters.dayToTimestamp(it) },
     )
 }
 
@@ -59,6 +60,7 @@ fun HabitSchema.toHabit(): Habit {
                 com.shub39.grit.core.habits.ScheduleMode.WEEKDAYS
             },
         intervalDays = intervalDays,
+        startDate = startDate?.let { Converters.dayFromTimestamp(it) },
     )
 }
 

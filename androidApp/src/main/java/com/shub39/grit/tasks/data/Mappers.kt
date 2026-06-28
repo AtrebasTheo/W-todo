@@ -29,6 +29,8 @@ fun Task.toTaskEntity(): TaskEntity {
         index = index,
         status = status,
         reminder = reminder,
+        scheduledCategoryId = scheduledCategoryId,
+        scheduledDate = scheduledDate,
     )
 }
 
@@ -40,6 +42,8 @@ fun TaskEntity.toTask(): Task {
         index = index,
         status = status,
         reminder = reminder,
+        scheduledCategoryId = scheduledCategoryId,
+        scheduledDate = scheduledDate,
     )
 }
 

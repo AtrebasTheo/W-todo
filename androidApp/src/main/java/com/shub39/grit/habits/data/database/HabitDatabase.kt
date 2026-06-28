@@ -38,7 +38,7 @@ abstract class HabitDatabase : RoomDatabase() {
     abstract fun habitStatusDao(): HabitStatusDao
 
     companion object {
-        const val SCHEMA_VERSION = 6
+        const val SCHEMA_VERSION = 7
         const val DB_NAME = "habit_database"
 
         val migrate_3_4 =
@@ -58,6 +58,15 @@ abstract class HabitDatabase : RoomDatabase() {
                     )
                     connection.execSQL(
                         "ALTER TABLE habit_index ADD COLUMN interval_days INTEGER NOT NULL DEFAULT 1"
+                    )
+                }
+            }
+
+        val migrate_6_7 =
+            object : Migration(6, 7) {
+                override suspend fun migrate(connection: SQLiteConnection) {
+                    connection.execSQL(
+                        "ALTER TABLE habit_index ADD COLUMN start_date INTEGER"
                     )
                 }
             }

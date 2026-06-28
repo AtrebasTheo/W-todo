@@ -21,6 +21,7 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
 @Entity(
@@ -32,9 +33,15 @@ import kotlinx.datetime.LocalDateTime
                 parentColumns = ["id"],
                 childColumns = ["categoryId"],
                 onDelete = ForeignKey.CASCADE,
-            )
+            ),
+            ForeignKey(
+                entity = CategoryEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["scheduled_category_id"],
+                onDelete = ForeignKey.SET_NULL,
+            ),
         ],
-    indices = [Index(value = ["categoryId"])],
+    indices = [Index(value = ["categoryId"]), Index(value = ["scheduled_category_id"])],
 )
 data class TaskEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -43,4 +50,7 @@ data class TaskEntity(
     val status: Boolean = false,
     val index: Int = 0,
     @ColumnInfo(name = "reminder", defaultValue = "NULL") val reminder: LocalDateTime? = null,
+    @ColumnInfo(name = "scheduled_category_id", defaultValue = "NULL")
+    val scheduledCategoryId: Long? = null,
+    @ColumnInfo(name = "scheduled_date", defaultValue = "NULL") val scheduledDate: LocalDate? = null,
 )

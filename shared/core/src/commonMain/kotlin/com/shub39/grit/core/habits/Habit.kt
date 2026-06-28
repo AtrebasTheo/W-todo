@@ -39,12 +39,15 @@ data class Habit(
     val reminder: Boolean,
     val scheduleMode: ScheduleMode = ScheduleMode.WEEKDAYS,
     val intervalDays: Int = 1,
-)
+    val startDate: LocalDate? = null,
+) {
+    val effectiveStartDate: LocalDate get() = startDate ?: time.date
+}
 
 fun Habit.isEligible(date: LocalDate): Boolean = when (scheduleMode) {
-    ScheduleMode.WEEKDAYS -> date.dayOfWeek in days
+    ScheduleMode.WEEKDAYS -> date.dayOfWeek in days && date >= effectiveStartDate
     ScheduleMode.INTERVAL -> {
-        val diff = time.date.daysUntil(date)
+        val diff = effectiveStartDate.daysUntil(date)
         diff >= 0 && diff % intervalDays == 0
     }
 }

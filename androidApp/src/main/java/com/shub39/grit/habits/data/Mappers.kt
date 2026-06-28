@@ -16,6 +16,7 @@
  */
 package com.shub39.grit.habits.data
 
+import com.shub39.grit.core.data.Converters
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitStatus
 import com.shub39.grit.core.habits.ScheduleMode
@@ -38,6 +39,7 @@ fun HabitEntity.toHabit(): Habit {
                 ScheduleMode.WEEKDAYS
             },
         intervalDays = intervalDays,
+        startDate = startDate?.let { Converters.dayFromTimestamp(it) },
     )
 }
 
@@ -56,6 +58,7 @@ fun Habit.toHabitEntity(): HabitEntity {
         reminder = reminder,
         scheduleMode = scheduleMode.name,
         intervalDays = intervalDays,
+        startDate = startDate?.let { Converters.dayToTimestamp(it) },
     )
 }
 
